@@ -374,3 +374,27 @@ The following code snippet shows how to pass a mocking function to the
 `mock` function:
 
 https://github.com/duolingo/minject/blob/09b4bff2ed0c89a2751e121d369ebfdc2c069ee1/docs/dependency_injection_examples/mock_examples.py#L39-L49
+
+# Async API
+
+`minject` also supports asynchronous construction and injection. Use `Registry.aget()` instead of `Registry.get()` when a binding's factory or initializer is a coroutine, and use the `@async_context` decorator on `async def` functions whose arguments should be injected:
+
+```python
+import asyncio
+
+from minject import Registry, async_context, bind
+
+async def make_service() -> str:
+    return "service"
+
+registry = Registry([bind(str, to=make_service)])
+
+@async_context(registry)
+async def main(service: str) -> None:
+    print(service)
+
+service = asyncio.run(registry.aget(str))
+asyncio.run(main())
+```
+
+The synchronous `get()` and `@context` remain available for non-async code; use the async variants whenever construction or the decorated function is `async`.
